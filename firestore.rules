@@ -1,0 +1,17 @@
+// Règles de DÉVELOPPEMENT, à coller dans Firestore > Règles.
+// Lecture et écriture ouvertes à tous, mais uniquement sur "redacteurs"
+// et avec des champs valides. Ne conviennent pas à une application publiée :
+// il faudrait exiger une authentification (request.auth != null).
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /redacteurs/{id} {
+      allow read, delete: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['nom', 'specialite'])
+        && request.resource.data.nom is string
+        && request.resource.data.nom.size() > 0
+        && request.resource.data.specialite is string
+        && request.resource.data.specialite.size() > 0;
+    }
+  }
+}
